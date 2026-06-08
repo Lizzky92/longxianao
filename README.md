@@ -63,6 +63,20 @@ cd lebo-claw
 pip install -r requirements.txt
 ```
 
+### Playwright Chromium 安装
+
+Phase 3 需要 Playwright Chromium 浏览器引擎：
+
+```bash
+python -m playwright install chromium
+```
+
+如只安装 Chromium（推荐）：
+
+```bash
+python -m playwright install chromium
+```
+
 ---
 
 ## 启动
@@ -113,6 +127,7 @@ http://电脑局域网IP:8000
 | ✅ 后端状态机对齐 AGENTS.md | TASK_CREATED → DISPATCHING_TO_AGENT → RUNNING → COMPLETED / FAILED |
 | ✅ 手机端展示增强 | skill_name、步骤、final_observation、error.code |
 | ✅ 统一 observation 外壳 | level、screenshot_thumbnail、active_window_title、data、error、timestamp |
+| ✅ **Phase 3: 浏览器自动化工具** | 见下方 Phase 3 详情 |
 
 ## 支持的手机端输入示例
 
@@ -125,7 +140,11 @@ http://电脑局域网IP:8000
 打开计算器                  → 系统发起打开计算器
 打开画图                    → 系统发起打开画图
 查看电脑状态                → 返回基础系统信息
-搜索一部热门电影并播放相关视频  → 告知该能力将在 Phase 3/4 实现
+打开哔哩哔哩并识别页面       → Playwright 打开 B 站，browser_snapshot 返回 refs_preview
+打开bilibili                → 同上
+测试浏览器搜索              → Playwright 打开 B 站，搜索"热门电影预告片"，返回结果页 snapshot
+测试b站搜索                 → 同上
+搜索一部热门电影并播放相关视频  → 告知该能力将在 Phase 4 实现
 加入腾讯会议，会议码1234       → 告知该能力将在 Phase 5/6 实现
 创建一个腾讯会议              → 告知该能力将在 Phase 5/6 实现
 随便输入一句话               → 走 Dummy_Skill 模拟执行
@@ -165,35 +184,57 @@ http://电脑局域网IP:8000
 
 ---
 
-## 当前未实现能力 (Phase 2 阶段)
+## Phase 3 新增能力 (Browser Tools)
+
+| 能力 | 说明 |
+|------|------|
+| ✅ BrowserSession 管理 | 单例 Playwright Chromium，健康检查+受控重启(最多3次) |
+| ✅ browser_security | URL 协议/域名白名单、按键白名单、文本长度限制 |
+| ✅ BrowserRef / RefStore | ref 数据类、snapshot_id 过期校验、密码字段判定 |
+| ✅ browser_snapshot 双数据源 | accessibility tree + DOM query + 元素指纹去重 |
+| ✅ browser_click_ref | 基于 ref 点击，校验 snapshot_id、locator、visible、enabled |
+| ✅ browser_type_ref | 基于 ref 输入，校验 editable、密码字段阻断、文本长度 |
+| ✅ browser_press_key | 键盘按键，只允许白名单按键 |
+| ✅ browser_verify | verify_page_loaded / verify_url_contains / verify_title_exists |
+| ✅ 非白名单保护 | 入口 URL 和最终 URL 双重校验；非白名单页面不关闭、不生成 ref_map |
+| ✅ BrowserOpenSkill | 打开白名单网页 + verify + snapshot |
+| ✅ BrowserSmokeTestSkill | 端到端搜索链路验证，V2.3 4级 fallback 策略 |
+
+## 当前未实现能力 (Phase 3 阶段)
 
 ```
-Phase 2 尚未实现：
-- 真实腾讯会议控制
-- 真实浏览器 DOM 自动化
-- Playwright 浏览器自动化
-- pywinauto / UIAutomation 桌面自动化
-- 截图采集与展示
-- 截图识别
-- 控件 ref_map 与 ref 定位
-- LLM 任务规划与意图理解
+Phase 3 尚未实现：
+- Movie_Play_Skill (Phase 4)
+- 真实腾讯会议控制 (Phase 5/6)
+- Desktop Tools / pywinauto / UIAutomation (Phase 5)
+- 截图采集与展示 (Phase 2 未含截图)
+- browser_click_text / browser_type_text (Phase 4 按需引入)
+- verify_video_playing (Phase 4)
+- LLM 任务规划
 - 多 Agent 调度
 - 数据库持久化
-- 登录系统 / 多租户
 ```
 
-## Phase 3 建议
+## Phase 3 验收步骤
+
+| # | 步骤 | 预期 |
+|---|------|------|
+| 1 | Phase 1/2 回归: 输入"测试一下" | Dummy_Skill 正常执行 |
+| 2 | 输入"打开哔哩哔哩并识别页面" | Chromium 打开 B 站，browser_snapshot 返回 refs_preview |
+| 3 | 输入"测试浏览器搜索" | 打开 B 站，搜索"热门电影预告片"，返回结果页 snapshot，不点击视频 |
+| 4 | 输入"打开 https://example.com" | 返回 DOMAIN_NOT_ALLOWED |
+| 5 | 无 Agent 在线时输入 | 前端提示"Windows Agent 未连接" |
+| 6 | 非白名单 URL 后 browser_snapshot | 返回 DOMAIN_NOT_ALLOWED，不关闭页面，不生成 ref_map |
+| 7 | close Chromium 后下次操作 | 自动重建 session，旧 ref 失效 |
+
+## Phase 4 建议
 
 ```
-Phase 3 建议进入 Browser Tools 和 Movie_Play_Skill：
-1. browser_open — 使用 Playwright 打开受控浏览器
-2. browser_snapshot — 获取 Accessibility Tree / ref
-3. browser_click_ref — 基于 ref 点击元素
-4. browser_type_ref — 基于 ref 输入文本
-5. browser_press_key — 键盘按键
-6. browser_scroll — 页面滚动
-7. verify_video_playing — 验证视频播放状态
-8. Movie_Play_Skill — 组合 Browser Tools 完成 B 站搜索播放
+Phase 4 建议进入 Movie_Play_Skill：
+1. Movie_Play_Skill — 搜索热门电影并播放第一个相关视频
+2. browser_click_text / browser_type_text 受控降级（按需）
+3. verify_video_playing — 验证视频播放状态
+4. 手机端播放成功提示
 ```
 
 ## Phase 5 / Phase 6 建议

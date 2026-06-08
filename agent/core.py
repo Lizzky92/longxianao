@@ -36,7 +36,7 @@ class AgentCore:
         self.os_version: str = f"{platform.system()} {platform.release()}"
         self.status: str = "idle"  # idle | executing | waiting_human | failed
         self.current_task_id: str | None = None
-        # Phase 2: 更新 capabilities
+        # Phase 2 + Phase 3: 更新 capabilities
         self.capabilities: dict = {
             "skills": [
                 "Dummy_Skill",
@@ -44,11 +44,18 @@ class AgentCore:
                 "OpenAppSkill",
                 "SystemStatusSkill",
                 "UnsupportedTargetSkill",
+                "BrowserOpenSkill",
+                "BrowserSmokeTestSkill",
             ],
             "tools": [
                 "system_open_url",
                 "app_open",
                 "system_status_snapshot",
+                "browser_open",
+                "browser_snapshot",
+                "browser_click_ref",
+                "browser_type_ref",
+                "browser_press_key",
             ],
             "max_steps_per_task": 20,
         }

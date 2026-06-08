@@ -12,16 +12,20 @@ from skills.open_url_skill import OpenUrlSkill
 from skills.open_app_skill import OpenAppSkill
 from skills.system_status_skill import SystemStatusSkill
 from skills.unsupported_target_skill import UnsupportedTargetSkill
+from skills.browser_open_skill import BrowserOpenSkill
+from skills.browser_smoke_test_skill import BrowserSmokeTestSkill
 
 logger = logging.getLogger(__name__)
 
-# Phase 2 支持的 Skill 列表
+# Phase 2 + Phase 3 支持的 Skill 列表
 SKILL_REGISTRY = {
     "Dummy_Skill": DummySkill(),
     "OpenUrlSkill": OpenUrlSkill(),
     "OpenAppSkill": OpenAppSkill(),
     "SystemStatusSkill": SystemStatusSkill(),
     "UnsupportedTargetSkill": UnsupportedTargetSkill(),
+    "BrowserOpenSkill": BrowserOpenSkill(),
+    "BrowserSmokeTestSkill": BrowserSmokeTestSkill(),
 }
 
 

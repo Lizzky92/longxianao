@@ -124,6 +124,26 @@
     if (!data) return;
 
     var html = "";
+
+    // Phase 3: Browser summary inline
+    if (data.browserSummary) {
+      html +=
+        '<div class="detail-block browser-info">' +
+        data.browserSummary +
+        "</div>";
+    }
+
+    if (data.searchVerified !== undefined) {
+      var svText = data.searchVerified ? "✅ 搜索已触发" : "⚠️ 搜索状态待确认";
+      html +=
+        '<div class="detail-block ' +
+        (data.searchVerified ? "search-ok" : "search-warning") +
+        '">' +
+        "<strong>搜索触发:</strong> " +
+        svText +
+        "</div>";
+    }
+
     if (data.finalObservation) {
       html +=
         '<div class="detail-block"><strong>final_observation:</strong><pre>' +
@@ -268,6 +288,34 @@
         var detailData = {};
         if (finalObs) {
           detailData.finalObservation = finalObs;
+
+          // Phase 3: Browser specific inline info
+          if (finalObs.data && finalObs.data.refs_preview) {
+            var refsPreview = finalObs.data.refs_preview;
+            var refCount = finalObs.data.ref_count || refsPreview.length;
+            var snapshotId = finalObs.data.snapshot_id || "";
+            var pageUrl = finalObs.data.url || "";
+            var pageTitle = finalObs.data.title || "";
+
+            // Add summary line before the JSON
+            var summaryHtml =
+              '<div class="browser-summary">' +
+              "<div><strong>URL:</strong> " + escapeHtml(pageUrl) + "</div>" +
+              "<div><strong>标题:</strong> " + escapeHtml(pageTitle) + "</div>" +
+              "<div><strong>快照:</strong> " + escapeHtml(snapshotId) +
+              " | <strong>元素:</strong> " + refCount +
+              " | <strong>refs:</strong> " + refsPreview.length + "</div>" +
+              "</div>";
+
+            // Add to detailData for rendering
+            detailData.browserSummary = summaryHtml;
+          }
+
+          // Phase 3: search_verified info
+          if (finalObs.data && finalObs.data.search_verified !== undefined) {
+            var sv = finalObs.data.search_verified;
+            detailData.searchVerified = sv;
+          }
         }
         if (!isSuccess && finalObs && finalObs.error && finalObs.error.code) {
           detailData.errorCode = finalObs.error.code;

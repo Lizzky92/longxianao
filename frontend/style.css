@@ -311,6 +311,44 @@ body {
   overflow-y: auto;
 }
 
+/* ── Phase 3: Browser info ─────────────────────────── */
+
+.browser-info {
+  background: #eef2ff;
+  border: 1px solid #d0d8f0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.browser-info div {
+  margin-bottom: 2px;
+}
+
+.browser-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-ok {
+  color: #1a8a3a;
+  background: #f0fff4;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.search-warning {
+  color: #b8860b;
+  background: #fffef0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
 /* ── 帮助提示 ────────────────────────────────────────── */
 
 .help-text {

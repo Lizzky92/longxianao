@@ -14,12 +14,11 @@
 
 V2.3 是在 V2.2 基础上的最终小补丁版，不改变 Phase 3 的阶段边界，不提前实现 Phase 4 / Phase 5 / Phase 6。
 
-本次只补强 3 个 Codex 容易写偏的实现点：
+本次只补强 2 个 Codex 容易写偏的实现点：
 
 ```text
-1. 恢复 browser_verify.py，但只实现基础页面验证，不实现 verify_video_playing。
-2. ref 双数据源去重默认使用元素指纹，不默认修改页面 DOM。
-3. 密码输入框判定统一在 browser_snapshot 阶段完成，browser_type_ref 只读取 ref.is_password。
+1. 第 11.4.3 节 Skill 层 ref 选择规则：Skill 层必须优先选择可交互、可执行的 ref，不可交互的 source="accessibility" 且 interactable=false 的 ref 只能用于 refs_preview 展示，不得作为默认操作候选。
+2. 第 15.1.1 节 搜索触发验证 4 级 fallback 策略：BrowserSmokeTestSkill 不得仅依赖 verify_url_contains("search")，需按 4 级 fallback 验证，失败时不终止任务但回传 warning step_update。
 ```
 
 V2.3 仍然坚持：

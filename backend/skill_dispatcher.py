@@ -63,11 +63,24 @@ def build_skill_call(task_id: str, user_input: str) -> Dict[str, Any]:
         skill_name = "SystemStatusSkill"
         params = {}
 
-    # ── UnsupportedTargetSkill: 电影播放 (Phase 3/4) ──────────────
+    # ── Phase 3: BrowserOpenSkill ──────────────────────────────────
+    elif ("哔哩哔哩" in cleaned or "bilibili" in cleaned
+          or "b站" in cleaned):
+        skill_name = "BrowserOpenSkill"
+        params = {"url": "https://www.bilibili.com"}
+
+    # ── Phase 3: BrowserSmokeTestSkill ─────────────────────────────
+    elif ("测试浏览器搜索" in cleaned or "测试b站搜索" in cleaned
+          or "测试bilibili" in cleaned or "smoke" in cleaned
+          or "浏览器搜索" in cleaned):
+        skill_name = "BrowserSmokeTestSkill"
+        params = {"url": "https://www.bilibili.com", "keyword": "热门电影预告片"}
+
+    # ── UnsupportedTargetSkill: 电影播放 (Phase 4) ────────────────
     elif ("热门电影" in cleaned or "播放视频" in cleaned or "搜索电影" in cleaned
           or "播放电影" in cleaned or "看电影" in cleaned):
         skill_name = "UnsupportedTargetSkill"
-        params = {"target": "movie_play", "planned_phase": "Phase 3 / Phase 4"}
+        params = {"target": "movie_play", "planned_phase": "Phase 4"}
 
     # ── UnsupportedTargetSkill: 腾讯会议 (Phase 5/6) ──────────────
     elif ("腾讯会议" in cleaned or "加入会议" in cleaned or "创建会议" in cleaned
