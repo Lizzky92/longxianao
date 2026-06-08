@@ -4,11 +4,15 @@ gateway.py — LEBO CLAW / 龙虾脑 WebSocket 网关
 Phase 1:
 - /ws/agent: 处理 Agent 注册、心跳、消息上报
 - /ws/mobile: 向手机端广播任务状态和 Agent 状态
+
+Phase 2:
+- 状态名对齐 AGENTS.md
+- step_update → RUNNING
+- task_complete success → COMPLETED / failed → FAILED
 """
 
 import json
 import logging
-import time
 from typing import Set
 
 from fastapi import WebSocket, WebSocketDisconnect
@@ -107,10 +111,10 @@ class AgentWebSocketHandler:
             task_id, step_index, step_name, message,
         )
 
-        # 同步更新 session_manager 中的 task 状态
+        # Phase 2: 对齐 AGENTS.md 状态名 — RUNNING
         session_manager.update_task(
             task_id,
-            "EXECUTING",
+            "RUNNING",
             message=message,
             skill_name=msg.get("skill_name"),
         )
@@ -125,7 +129,8 @@ class AgentWebSocketHandler:
 
         logger.info("task_complete: task=%s status=%s msg=%s", task_id, status, message)
 
-        new_status = "TASK_COMPLETED" if status == "success" else "TASK_FAILED"
+        # Phase 2: 对齐 AGENTS.md — COMPLETED / FAILED
+        new_status = "COMPLETED" if status == "success" else "FAILED"
         session_manager.update_task(
             task_id,
             new_status,
@@ -144,7 +149,7 @@ class AgentWebSocketHandler:
 
         session_manager.update_task(
             task_id,
-            "TASK_FAILED",
+            "FAILED",
             message=message,
             skill_name=msg.get("skill_name"),
         )

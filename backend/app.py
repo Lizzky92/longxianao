@@ -6,6 +6,10 @@ Phase 1:
 - /ws/agent: Agent WebSocket
 - /ws/mobile: 手机端 WebSocket
 - /: 返回前端静态页面
+
+Phase 2:
+- POST /api/task: 使用 skill_dispatcher 分发任务
+- 状态流转: TASK_CREATED → DISPATCHING_TO_AGENT → RUNNING → COMPLETED / FAILED
 """
 
 import json
@@ -19,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from gateway import agent_handler, mobile_manager, broadcast_to_mobile
 from session_manager import session_manager
+from skill_dispatcher import build_skill_call
 
 # ── 日志配置 ──────────────────────────────────────────────────────
 logging.basicConfig(
@@ -28,7 +33,7 @@ logging.basicConfig(
 logger = logging.getLogger("lebo-claw")
 
 # ── FastAPI 实例 ──────────────────────────────────────────────────
-app = FastAPI(title="LEBO CLAW / 龙虾脑", version="0.1.0")
+app = FastAPI(title="LEBO CLAW / 龙虾脑", version="0.2.0")
 
 # ── 前端静态文件 ──────────────────────────────────────────────────
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -54,7 +59,10 @@ async def root():
 
 @app.post("/api/task")
 async def create_task(request: Request):
-    """创建任务并下发给 Windows Agent。"""
+    """创建任务并下发给 Windows Agent。
+
+    Phase 2: 使用 skill_dispatcher 根据用户输入选择 Skill。
+    """
     body = await request.json()
     user_input = body.get("user_input", "").strip()
     if not user_input:
@@ -72,15 +80,8 @@ async def create_task(request: Request):
     task_id = f"task-{uuid.uuid4().hex[:8]}"
     session_manager.create_task(task_id, user_input)
 
-    # 构造 Dummy_Skill skill_call
-    skill_call = {
-        "type": "skill_call",
-        "task_id": task_id,
-        "skill_name": "Dummy_Skill",
-        "params": {"user_input": user_input},
-        "observation_level": "light",
-        "timeout_ms": 60000,
-    }
+    # Phase 2: 使用 skill_dispatcher 分发
+    skill_call = build_skill_call(task_id, user_input)
 
     # 通过 Agent WebSocket 下发
     sent = await agent_handler.send_json(skill_call)
@@ -90,10 +91,13 @@ async def create_task(request: Request):
             "message": "Windows Agent 未连接",
         }
 
-    # 更新任务状态
+    # 更新任务状态为 DISPATCHING_TO_AGENT
     session_manager.update_task(task_id, "DISPATCHING_TO_AGENT")
 
-    logger.info("任务已下发: task_id=%s skill=Dummy_Skill", task_id)
+    logger.info(
+        "任务已下发: task_id=%s skill=%s params=%s",
+        task_id, skill_call["skill_name"], skill_call["params"],
+    )
 
     return {
         "ok": True,
@@ -133,7 +137,6 @@ async def ws_mobile(ws: WebSocket):
         }))
 
         while True:
-            # 保持连接，等待消息（目前手机端不发送数据，保持心跳即可）
             try:
                 data = await ws.receive_text()
                 # 手机端可能发送 ping 等
@@ -152,7 +155,7 @@ async def ws_mobile(ws: WebSocket):
 
 @app.on_event("startup")
 async def startup():
-    logger.info("LEBO CLAW / 龙虾脑 后端已启动")
+    logger.info("LEBO CLAW / 龙虾脑 后端已启动 (Phase 2)")
     logger.info("前端目录: %s", FRONTEND_DIR)
     logger.info("Agent WebSocket: /ws/agent")
     logger.info("Mobile WebSocket: /ws/mobile")

@@ -5,10 +5,13 @@ Phase 1: 内存态 Session Manager
 - 保存 task 状态
 - 记录 Agent 在线状态
 - 支持 update_task 状态流转
+
+Phase 2: 状态名对齐 AGENTS.md
+- TASK_CREATED → DISPATCHING_TO_AGENT → RUNNING → COMPLETED / FAILED
 """
 
-import time
 import logging
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -81,7 +84,7 @@ class SessionManager:
         if "skill_name" in extra:
             task["skill_name"] = extra["skill_name"]
 
-        if new_status in ("TASK_COMPLETED", "TASK_FAILED", "CANCELLED"):
+        if new_status in ("COMPLETED", "FAILED", "CANCELLED"):
             task["completed_at"] = int(time.time() * 1000)
 
         logger.info("任务状态更新: %s → %s", task_id, new_status)

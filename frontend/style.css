@@ -259,6 +259,58 @@ body {
     color: #002fa7;
 }
 
+/* ── Skill 徽章 ─────────────────────────────────────── */
+
+.skill-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #002fa7;
+  color: #ffffff;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* ── 详情块 ──────────────────────────────────────────── */
+
+.event-detail {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: #f8f9fb;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.event-detail .detail-block {
+  margin-bottom: 4px;
+}
+
+.event-detail .detail-block strong {
+  color: #5a5a7a;
+  font-size: 11px;
+}
+
+.event-detail .detail-block.error-code {
+  color: #cc3b3b;
+  font-weight: 600;
+}
+
+.event-detail pre {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #3a3a5a;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: #f0f2f5;
+  padding: 6px 8px;
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
 /* ── 帮助提示 ────────────────────────────────────────── */
 
 .help-text {

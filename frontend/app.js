@@ -5,6 +5,12 @@
  * - 动态连接 WebSocket (禁止写死 localhost)
  * - POST /api/task 创建任务
  * - 实时展示 step_update / task_complete / agent_status
+ *
+ * Phase 2:
+ * - 展示 skill_name
+ * - 展示执行步骤
+ * - 展示 task_complete 详情 (status, final_observation, error.code)
+ * - SystemStatusSkill 特殊文案
  */
 
 (function () {
@@ -27,7 +33,6 @@
   // ── 工具函数 ────────────────────────────────────────────────
 
   function formatTime(ts) {
-    // ts 可能是毫秒时间戳
     const d = ts ? new Date(ts) : new Date();
     const h = String(d.getHours()).padStart(2, "0");
     const m = String(d.getMinutes()).padStart(2, "0");
@@ -45,7 +50,15 @@
     infoBox.style.display = "none";
   }
 
-  function addTimelineEvent(status, message, taskStatus) {
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // ── 时间线 ──────────────────────────────────────────────────
+
+  function addTimelineEvent(status, message, statusLabel, extra) {
     // 隐藏空状态
     emptyState.style.display = "none";
     timeline.style.display = "block";
@@ -53,13 +66,9 @@
     const event = document.createElement("div");
     event.className = "event";
 
-    if (taskStatus === "TASK_COMPLETED" || taskStatus === "success") {
+    if (status === "completed" || status === "success") {
       event.classList.add("completed");
-    } else if (
-      taskStatus === "TASK_FAILED" ||
-      taskStatus === "failed" ||
-      taskStatus === "CANCELLED"
-    ) {
+    } else if (status === "failed") {
       event.classList.add("failed");
     } else {
       event.classList.add("active");
@@ -71,23 +80,35 @@
 
     const tag = document.createElement("span");
     tag.className = "status-tag";
-    if (taskStatus === "TASK_COMPLETED" || taskStatus === "success") {
+    if (status === "completed" || status === "success") {
       tag.classList.add("completed");
-      tag.textContent = "已完成";
-    } else if (taskStatus === "TASK_FAILED" || taskStatus === "failed") {
+      tag.textContent = statusLabel || "已完成";
+    } else if (status === "failed") {
       tag.classList.add("failed");
-      tag.textContent = "失败";
-    } else if (taskStatus === "EXECUTING" || taskStatus === "done") {
+      tag.textContent = statusLabel || "失败";
+    } else if (status === "done" || status === "executing") {
       tag.classList.add("executing");
-      tag.textContent = "执行中";
+      tag.textContent = statusLabel || "执行中";
     } else {
       tag.classList.add("created");
-      tag.textContent = "已创建";
+      tag.textContent = statusLabel || "已创建";
     }
 
     const desc = document.createElement("div");
     desc.className = "desc";
-    desc.textContent = message;
+
+    // Build description content
+    var descHtml = escapeHtml(message);
+
+    // 如果有 extra 信息（skill_name 等），展示
+    if (extra && extra.skillName) {
+      descHtml =
+        '<div class="skill-badge">' +
+        escapeHtml(extra.skillName) +
+        "</div> " +
+        descHtml;
+    }
+    desc.innerHTML = descHtml;
 
     event.appendChild(timeEl);
     event.appendChild(tag);
@@ -96,6 +117,38 @@
 
     // 自动滚动到底部
     event.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
+  function addDetailBlock(data) {
+    /* 添加详情块 — 用于展示 final_observation 或 error.code */
+    if (!data) return;
+
+    var html = "";
+    if (data.finalObservation) {
+      html +=
+        '<div class="detail-block"><strong>final_observation:</strong><pre>' +
+        escapeHtml(
+          JSON.stringify(data.finalObservation, null, 2)
+        ) +
+        "</pre></div>";
+    }
+    if (data.errorCode) {
+      html +=
+        '<div class="detail-block error-code">' +
+        '<strong>error.code:</strong> ' +
+        escapeHtml(data.errorCode) +
+        "</div>";
+    }
+
+    if (!html) return;
+
+    var lastEvent = timeline.lastElementChild;
+    if (lastEvent) {
+      var detailDiv = document.createElement("div");
+      detailDiv.className = "event-detail";
+      detailDiv.innerHTML = html;
+      lastEvent.appendChild(detailDiv);
+    }
   }
 
   function clearTimeline() {
@@ -178,24 +231,75 @@
         break;
 
       case "step_update":
-        addTimelineEvent("executing", msg.message || msg.step_name, "done");
+        addTimelineEvent(
+          "done",
+          msg.message || msg.step_name,
+          "执行中",
+          { skillName: msg.skill_name }
+        );
         showInfo(msg.message || msg.step_name, "info");
         break;
 
-      case "task_complete":
-        if (msg.status === "success") {
-          addTimelineEvent("completed", msg.message || "任务完成", "success");
-          showInfo(msg.message || "任务已完成", "success");
-        } else {
-          addTimelineEvent("failed", msg.message || "任务失败", "failed");
-          showInfo(msg.message || "任务失败", "error");
+      case "task_complete": {
+        var taskStatus = msg.status || "success";
+        var isSuccess = taskStatus === "success";
+        var statusLabel = isSuccess ? "任务完成" : "失败";
+        var message = msg.message || (isSuccess ? "任务完成" : "任务失败");
+
+        // 对 SystemStatusSkill 做特殊状态文案
+        let finalObs = msg.final_observation;
+        if (
+          msg.skill_name === "SystemStatusSkill" &&
+          finalObs &&
+          finalObs.data &&
+          finalObs.data.status_reason === "executing_current_skill"
+        ) {
+          message = "Agent 正在响应本次状态查询";
         }
+
+        addTimelineEvent(
+          isSuccess ? "completed" : "failed",
+          message,
+          statusLabel,
+          { skillName: msg.skill_name }
+        );
+
+        // 展示 final_observation 和 error.code
+        var detailData = {};
+        if (finalObs) {
+          detailData.finalObservation = finalObs;
+        }
+        if (!isSuccess && finalObs && finalObs.error && finalObs.error.code) {
+          detailData.errorCode = finalObs.error.code;
+        }
+        addDetailBlock(detailData);
+
+        if (isSuccess) {
+          showInfo(message, "success");
+        } else {
+          showInfo(message, "error");
+        }
+
         currentTaskId = null;
         sendBtn.disabled = false;
         break;
+      }
 
       case "task_failed":
-        addTimelineEvent("failed", msg.message || "任务失败", "failed");
+        addTimelineEvent("failed", msg.message || "任务失败", "失败", {
+          skillName: msg.skill_name,
+        });
+        // 如果有 final_observation 和 error，展示
+        if (msg.final_observation) {
+          var detail = { finalObservation: msg.final_observation };
+          if (
+            msg.final_observation.error &&
+            msg.final_observation.error.code
+          ) {
+            detail.errorCode = msg.final_observation.error.code;
+          }
+          addDetailBlock(detail);
+        }
         showInfo(msg.message || "任务失败", "error");
         currentTaskId = null;
         sendBtn.disabled = false;
@@ -240,7 +344,11 @@
       taskInput.value = "";
 
       // 立即在时间线追加本地事件
-      addTimelineEvent("created", `任务已创建，已下发给 Windows Agent`, "TASK_CREATED");
+      addTimelineEvent(
+        "created",
+        "任务已创建，已下发给 Windows Agent",
+        "已创建"
+      );
 
       showInfo("任务已创建，等待 Windows Agent 执行", "info");
     } catch (err) {
@@ -270,7 +378,7 @@
       }
     });
 
-    console.log("LEBO CLAW 前端已初始化");
+    console.log("LEBO CLAW 前端已初始化 (Phase 2)");
   }
 
   // DOM 加载完成后初始化
