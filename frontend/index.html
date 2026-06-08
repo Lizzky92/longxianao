@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LEBO CLAW / 龙虾脑</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🦞 LEBO CLAW</h1>
+            <div class="subtitle">龙虾脑跨屏助手</div>
+        </div>
+
+        <!-- Agent 状态 -->
+        <div id="agentStatus" class="agent-status offline">
+            <span class="dot"></span>
+            <span id="agentStatusText">Windows Agent 未连接</span>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-area">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="输入任务指令，如：帮我创建一个腾讯会议"
+                autocomplete="off"
+            />
+            <button id="sendBtn" disabled>发送</button>
+        </div>
+
+        <!-- 消息与时间线 -->
+        <div id="messageArea" class="message-area">
+            <!-- 由 app.js 动态渲染 -->
+            <div class="empty-state" id="emptyState">
+                <div class="icon">📋</div>
+                <div class="text">输入任务指令，实时查看执行进度</div>
+            </div>
+            <div id="timeline" class="timeline" style="display:none;"></div>
+            <div id="infoBox" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

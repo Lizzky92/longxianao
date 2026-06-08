@@ -1,0 +1,295 @@
+/* style.css — LEBO CLAW / 龙虾脑 极简主义手机端样式 */
+/* 主色：克兰因蓝 (International Klein Blue) #002FA7 */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+    background: #f5f7fa;
+    color: #1a1a2e;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ── 容器 ────────────────────────────────────────────── */
+
+.container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── 头部 ────────────────────────────────────────────── */
+
+.header {
+    text-align: center;
+    padding: 20px 0 16px;
+    border-bottom: 1px solid #e8ecf1;
+    margin-bottom: 16px;
+}
+
+.header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #002fa7;
+    letter-spacing: 1px;
+}
+
+.header .subtitle {
+    font-size: 13px;
+    color: #7a7a9a;
+    margin-top: 4px;
+}
+
+/* ── Agent 状态 ──────────────────────────────────────── */
+
+.agent-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    background: #f0f2f5;
+    color: #7a7a9a;
+}
+
+.agent-status .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c0c4cc;
+    flex-shrink: 0;
+}
+
+.agent-status.online .dot {
+    background: #34c759;
+    box-shadow: 0 0 6px rgba(52, 199, 89, 0.4);
+}
+
+.agent-status.offline .dot {
+    background: #ff3b30;
+    box-shadow: 0 0 6px rgba(255, 59, 48, 0.3);
+}
+
+/* ── 输入区域 ────────────────────────────────────────── */
+
+.input-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid #e0e4ea;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #ffffff;
+}
+
+.input-area input:focus {
+    border-color: #002fa7;
+}
+
+.input-area button {
+    padding: 12px 24px;
+    background: #002fa7;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.input-area button:hover {
+    background: #00258a;
+}
+
+.input-area button:active {
+    background: #001d6e;
+}
+
+.input-area button:disabled {
+    background: #a0a8b8;
+    cursor: not-allowed;
+}
+
+/* ── 消息区域 ────────────────────────────────────────── */
+
+.message-area {
+    flex: 1;
+}
+
+.message-area .info-box {
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.message-area .info-box.error {
+    background: #fff0f0;
+    color: #cc3b3b;
+    border: 1px solid #ffd4d4;
+}
+
+.message-area .info-box.success {
+    background: #f0fff4;
+    color: #1a8a3a;
+    border: 1px solid #c6f6d5;
+}
+
+.message-area .info-box.info {
+    background: #f0f4ff;
+    color: #002fa7;
+    border: 1px solid #d0d8f0;
+}
+
+/* ── 时间线 ──────────────────────────────────────────── */
+
+.timeline {
+    position: relative;
+    padding: 0;
+    margin-top: 8px;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: #e0e4ea;
+}
+
+.timeline .event {
+    position: relative;
+    padding: 8px 0 8px 48px;
+    min-height: 40px;
+}
+
+.timeline .event::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 14px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e0e4ea;
+    border: 2px solid #f5f7fa;
+}
+
+.timeline .event.active::before {
+    background: #002fa7;
+    box-shadow: 0 0 6px rgba(0, 47, 167, 0.3);
+}
+
+.timeline .event.completed::before {
+    background: #34c759;
+    box-shadow: 0 0 6px rgba(52, 199, 89, 0.3);
+}
+
+.timeline .event.failed::before {
+    background: #ff3b30;
+    box-shadow: 0 0 6px rgba(255, 59, 48, 0.3);
+}
+
+.timeline .event .time {
+    font-size: 11px;
+    color: #a0a8b8;
+    margin-bottom: 2px;
+}
+
+.timeline .event .status-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+.timeline .event .status-tag.created {
+    background: #e8ecf1;
+    color: #5a5a7a;
+}
+
+.timeline .event .status-tag.executing {
+    background: #d0d8f0;
+    color: #002fa7;
+}
+
+.timeline .event .status-tag.completed {
+    background: #c6f6d5;
+    color: #1a8a3a;
+}
+
+.timeline .event .status-tag.failed {
+    background: #ffd4d4;
+    color: #cc3b3b;
+}
+
+.timeline .event .desc {
+    font-size: 14px;
+    color: #1a1a2e;
+}
+
+.timeline .event .desc strong {
+    color: #002fa7;
+}
+
+/* ── 帮助提示 ────────────────────────────────────────── */
+
+.help-text {
+    text-align: center;
+    padding: 32px 16px;
+    font-size: 13px;
+    color: #a0a8b8;
+}
+
+.help-text p {
+    margin-bottom: 6px;
+}
+
+/* ── 空状态 ──────────────────────────────────────────── */
+
+.empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #c0c4cc;
+    padding: 60px 20px;
+}
+
+.empty-state .icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+}
+
+.empty-state .text {
+    font-size: 14px;
+}
